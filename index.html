@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gerador de Frases Positivas</title>
+    <style>
+        :root {
+            --primary: #4361ee;
+            --secondary: #3f37c9;
+            --accent: #4895ef;
+            --light: #f8f9fa;
+            --dark: #212529;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--light);
+            color: var(--dark);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        header {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            text-align: center;
+            padding: 2rem 1rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        main {
+            flex: 1;
+            padding: 2rem;
+            max-width: 800px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        .generator-container {
+            background: white;
+            border-radius: 10px;
+            padding: 2rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .phrase-display {
+            font-size: 1.5rem;
+            min-height: 120px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 2rem 0;
+            padding: 1rem;
+            border-radius: 8px;
+            background-color: #f8f9fa;
+            border: 1px solid #dee2e6;
+            transition: all 0.3s ease;
+        }
+
+        .controls {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        button {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 5px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        button:hover {
+            background-color: var(--secondary);
+            transform: translateY(-2px);
+        }
+
+        button.secondary {
+            background-color: #6c757d;
+        }
+
+        button.secondary:hover {
+            background-color: #5a6268;
+        }
+
+        .favorites-section {
+            background: white;
+            border-radius: 10px;
+            padding: 2rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .favorites-list {
+            list-style: none;
+            margin-top: 1rem;
+        }
+
+        .favorite-item {
+            background-color: #f8f9fa;
+            padding: 1rem;
+            margin-bottom: 0.5rem;
+            border-radius: 5px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        footer {
+            background-color: var(--dark);
+            color: white;
+            text-align: center;
+            padding: 1rem;
+            margin-top: auto;
+        }
+
+        @media (max-width: 600px) {
+            .phrase-display {
+                font-size: 1.2rem;
+            }
+        }
+
+        .heart-icon {
+            color: #e63946;
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Gerador de Frases Positivas</h1>
+        <p>Energize seu dia com mensagens motivacionais</p>
+    </header>
+
+    <main>
+        <section class="generator-container">
+            <div class="phrase-display" id="phraseDisplay">
+                Clique no botão abaixo para gerar uma frase positiva!
+            </div>
+            <div class="controls">
+                <button id="generateBtn">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+                        <path fill-rule="evenodd" d="M8 3a5 5 0 1 0 4.546 2.914.5.5 0 0 1 .908-.417A6 6 0 1 1 8 2v1z"/>
+                        <path d="M8 4.466V.534a.25.25 0 0 1 .41-.192l2.36 1.966c.12.1.12.284 0 .384L8.41 4.658A.25.25 0 0 1 8 4.466z"/>
+                    </svg>
+                    Nova Frase
+                </button>
+                <button id="favoriteBtn" class="secondary">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+                        <path d="M8 1.314C12.438-3.248 23.534 4.735 8 15-7.534 4.736 3.562-3.248 8 1.314z"/>
+                    </svg>
+                    Favoritar
+                </button>
+                <button id="copyBtn" class="secondary">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+                        <path fill-rule="evenodd" d="M10 1.5a.5.5 0 0 0-.5-.5h-3a.5.5 0 0 0-.5.5v1a.5.5 0 0 0 .5.5h3a.5.5 0 0 0 .5-.5v-1Zm-5 0A1.5 1.5 0 0 1 6.5 0h3A1.5 1.5 0 0 1 11 1.5v1A1.5 1.5 0 0 1 9.5 4h-3A1.5 1.5 0 0 1 5 2.5v-1Zm-2 0h1v1A2.5 2.5 0 0 0 6.5 5h3A2.5 2.5 0 0 0 12 2.5v-1h1a2 2 0 0 1 2 2V14a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V3.5a2 2 0 0 1 2-2Z"/>
+                    </svg>
+                    Copiar
+                </button>
+            </div>
+        </section>
+
+        <section class="favorites-section">
+            <h2><span class="heart-icon">♥</span> Frases Favoritas</h2>
+            <ul class="favorites-list" id="favoritesList"></ul>
+        </section>
+    </main>
+
+    <footer>
+        <p>© 2024 Gerador de Frases Positivas - Todos os direitos reservados</p>
+    </footer>
+
+    <script>
+        // Banco de frases positivas
+        const positivePhrases = [
+            "Você é capaz de coisas extraordinárias!",
+            "Cada pequeno passo é progresso.",
+            "A gratidão transforma o que temos em suficiente.",
+            "Seu potencial é limitado apenas pela sua imaginação.",
+            "Hoje é uma nova oportunidade para ser feliz.",
+            "As dificuldades preparam pessoas comuns para destinos extraordinários.",
+            "Acredite na magia dos novos começos.",
+            "Sorria! O mundo fica mais bonito assim.",
+            "Suas pequenas vitórias de hoje são o alicerce do seu sucesso amanhã.",
+            "Cada dia é uma página em branco - escreva uma história bonita.",
+            "Você é mais forte do que imagina e mais amado do que percebe.",
+            "A vontade de vencer é importante, mas a vontade de se preparar é vital.",
+            "Seja a razão do sorriso de alguém hoje.",
+            "O otimismo é a fé que leva à realização.",
+            "Grandes coisas nunca vêm de zonas de conforto.",
+            "Você tem dentro de si tudo o que precisa para ter sucesso.",
+            "Nunca é tarde demais para ser o que você poderia ter sido.",
+            "Celebre o progresso, não a perfeição.",
+            "A vida é 10% o que acontece com você e 90% como você reage.",
+            "O segredo do seu futuro está escondido na sua rotina diária.",
+            "Você está exatamente onde precisa estar para começar.",
+            "As estrelas brilham mais forte nas noites mais escuras.",
+            "A persistência transforma o impossível em possível.",
+            "Seu valor não diminui pelo fato de alguém não reconhecer seu valor.",
+            "Respire fundo e comece novamente quantas vezes for necessário."
+        ];
+
+        // Elementos DOM
+        const phraseDisplay = document.getElementById('phraseDisplay');
+        const generateBtn = document.getElementById('generateBtn');
+        const favoriteBtn = document.getElementById('favoriteBtn');
+        const copyBtn = document.getElementById('copyBtn');
+        const favoritesList = document.getElementById('favoritesList');
+
+        // Variáveis de estado
+        let currentPhrase = '';
+        let favorites = JSON.parse(localStorage.getItem('favoritePhrases')) || [];
+
+        // Inicialização
+        updateFavoritesDisplay();
+
+        // Event Listeners
+        generateBtn.addEventListener('click', generateRandomPhrase);
+        favoriteBtn.addEventListener('click', addToFavorites);
+        copyBtn.addEventListener('click', copyCurrentPhrase);
+
+        // Funções
+        function generateRandomPhrase() {
+            const randomIndex = Math.floor(Math.random() * positivePhrases.length);
+            currentPhrase = positivePhrases[randomIndex];
+            
+            // Efeito de animação
+            phraseDisplay.style.opacity = 0;
+            setTimeout(() => {
+                phraseDisplay.textContent = currentPhrase;
+                phraseDisplay.style.opacity = 1;
+            }, 300);
+            
+            return currentPhrase;
+        }
+
+        function addToFavorites() {
+            if (!currentPhrase) return;
+            
+            // Evitar duplicatas
+            if (!favorites.includes(currentPhrase)) {
+                favorites.push(currentPhrase);
+                saveFavorites();
+                updateFavoritesDisplay();
+                showToast('Frase adicionada aos favoritos!');
+            } else {
+                showToast('Esta frase já está nos favoritos!');
+            }
+        }
+
+        function removeFavorite(index) {
+            favorites.splice(index, 1);
+            saveFavorites();
+            updateFavoritesDisplay();
+            showToast('Frase removida dos favoritos');
+        }
+
+        function copyCurrentPhrase() {
+            if (!currentPhrase) return;
+            
+            navigator.clipboard.writeText(currentPhrase)
+                .then(() => showToast('Frase copiada para a área de transferência!'))
+                .catch(err => console.error('Erro ao copiar texto: ', err));
+        }
+
+        function saveFavorites() {
+            localStorage.setItem('favoritePhrases', JSON.stringify(favorites));
+        }
+
+        function updateFavoritesDisplay() {
+            favoritesList.innerHTML = '';
+            
+            if (favorites.length === 0) {
+                favoritesList.innerHTML = '<li style="opacity:0.7;">Nenhuma frase favoritada ainda</li>';
+                return;
+            }
+            
+            favorites.forEach((phrase, index) => {
+                const li = document.createElement('li');
+                li.className = 'favorite-item';
+                li.innerHTML = `
+                    <span>${phrase}</span>
+                    <button onclick="removeFavorite(${index})" class="remove-btn">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+                            <path d="M2.146 2.854a.5.5 0 1 1 .708-.708L8 7.293l5.146-5.147a.5.5 0 0 1 .708.708L8.707 8l5.147 5.146a.5.5 0 0 1-.708.708L8 8.707l-5.146 5.147a.5.5 0 0 1-.708-.708L7.293 8 2.146 2.854Z"/>
+                        </svg>
+                    </button>
+                `;
+                favoritesList.appendChild(li);
+            });
+        }
+
+        function showToast(message) {
+            const toast = document.createElement('div');
+            toast.className = 'toast-message';
+            toast.textContent = message;
+            document.body.appendChild(toast);
+            
+            setTimeout(() => {
+                toast.classList.add('fade-out');
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+            
+            // Estilos dinâmicos para o toast
+            toast.style.position = 'fixed';
+            toast.style.bottom = '20px';
+            toast.style.right = '20px';
+            toast.style.backgroundColor = '#333';
+            toast.style.color = 'white';
+            toast.style.padding = '12px 24px';
+            toast.style.borderRadius = '5px';
+            toast.style.boxShadow = '0 4px 6px rgba(0,0,0,0.1)';
+            toast.style.opacity = '0';
+            toast.style.transition = 'opacity 0.3s ease';
+            
+            setTimeout(() => {
+                toast.style.opacity = '1';
+            }, 10);
+            
+            toast.classList.add = function(cls) {
+                if (cls === 'fade-out') {
+                    this.style.opacity = '0';
+                }
+            };
+        }
+    </script>
+</body>
+</html>
